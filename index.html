@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PACNEROSU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <header id="ui-panel">
+            <div class="logo">PACNER<span class="highlight">OSU</span></div>
+            <div class="level-badge">LEVEL <span id="level-num">1</span></div>
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="label">SKÓRE</div>
+                    <div class="value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">ŽIVOTY</div>
+                    <div class="value lives" id="lives">3</div>
+                </div>
+            </div>
+        </header>
+
+        <main id="game-canvas" class="lvl-1">
+            <div id="target" class="target-lvl-1">
+                <div class="inner-circle"></div>
+            </div>
+        </main>
+
+        <div id="game-over-screen" class="overlay hidden">
+            <div class="glass-modal">
+                <h1>KONEC HRY</h1>
+                <div class="final-stats">
+                    <p>Dosáhl jsi úrovně: <span id="final-level" class="highlight">1</span></p>
+                    <p>Konečné skóre: <span id="final-score" class="highlight">0</span></p>
+                </div>
+                <button id="restart-btn">HRÁT ZNOVU</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

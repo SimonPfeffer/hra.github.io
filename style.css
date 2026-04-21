@@ -1,0 +1,231 @@
+/* --- Globální nastavení a proměnné --- */
+:root {
+    --bg-dark: #050509;
+    --panel-bg: rgba(20, 20, 35, 0.8);
+    --text-main: #ffffff;
+    --text-muted: #888899;
+    
+    /* Barvy úrovní */
+    --clr-lvl1: #00f2fe; /* Cyan */
+    --clr-lvl1-glow: rgba(0, 242, 254, 0.5);
+    
+    --clr-lvl2: #4facfe; /* Blue */
+    --clr-lvl2-glow: rgba(79, 172, 254, 0.5);
+    
+    --clr-lvl3: #ff0055; /* Pink/Red */
+    --clr-lvl3-glow: rgba(255, 0, 85, 0.6);
+    
+    --clr-error: #ff3333;
+    --font-family: 'Exo 2', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    overflow: hidden;
+    user-select: none;
+    height: 100vh;
+}
+
+#game-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* --- Horní panel (UI) --- */
+#ui-panel {
+    height: 80px;
+    background-color: var(--panel-bg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 40px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px); /* Rozostření pozadí pod panelem */
+    z-index: 100;
+    position: relative;
+}
+
+.logo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.highlight { color: var(--clr-lvl3); text-shadow: 0 0 10px var(--clr-lvl3); }
+
+.level-badge {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: bold;
+    color: var(--clr-lvl2);
+    text-shadow: 0 0 10px var(--clr-lvl2);
+}
+
+.stats-container { display: flex; gap: 30px; }
+
+.stat-box { text-align: right; }
+.stat-box .label { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 1px; }
+.stat-box .value { font-size: 1.6rem; font-weight: 700; }
+.stat-box .value#score { color: var(--clr-lvl1); }
+.stat-box .value.lives { color: var(--clr-error); }
+
+/* --- Herní plocha --- */
+#game-canvas {
+    flex: 1; /* Zabere zbytek výšky */
+    position: relative;
+    cursor: crosshair;
+    transition: background 0.5s ease, box-shadow 0.5s ease;
+}
+
+/* --- Styly Úrovní Pozadí --- */
+/* Level 1: Čisté, tmavé */
+.lvl-1 { background-color: #080810; }
+
+/* Level 2: Jemný modrý gradient */
+.lvl-2 { 
+    background: radial-gradient(circle at center, #101525 0%, #050509 100%); 
+    border-top: 2px solid var(--clr-lvl2);
+}
+
+/* Level 3: Agresivnější, s mřížkou */
+.lvl-3 { 
+    background-color: #100505;
+    background-image: 
+        linear-gradient(rgba(255, 0, 85, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 85, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    border-top: 2px solid var(--clr-lvl3);
+}
+
+/* --- Herní objekt (Terč) --- */
+#target {
+    position: absolute;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Plynulé animace změn */
+    transition: 
+        transform 0.1s ease-out,
+        width 0.2s ease, 
+        height 0.2s ease, 
+        background-color 0.2s ease, 
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Efekt při kliknutí (zmenšení) */
+#target:active { transform: scale(0.9); }
+
+/* Vnitřní tečka pro lepší míření */
+.inner-circle {
+    width: 20%;
+    height: 20%;
+    background-color: #fff;
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+/* Styly terče pro Level 1 (Velký Cyan kruh) */
+.target-lvl-1 {
+    width: 90px;
+    height: 90px;
+    background-color: rgba(0, 242, 254, 0.1);
+    border: 4px solid var(--clr-lvl1);
+    border-radius: 50%;
+    box-shadow: 0 0 20px var(--clr-lvl1), inset 0 0 10px var(--clr-lvl1);
+}
+
+/* Styly terče pro Level 2 (Střední Modrý zaoblený čtverec) */
+.target-lvl-2 {
+    width: 60px;
+    height: 60px;
+    background-color: rgba(79, 172, 254, 0.1);
+    border: 4px solid var(--clr-lvl2);
+    border-radius: 15px;
+    box-shadow: 0 0 25px var(--clr-lvl2);
+}
+
+/* Styly terče pro Level 3 (Malý Červený kosočtverec) */
+.target-lvl-3 {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(255, 0, 85, 0.2);
+    border: 3px solid var(--clr-lvl3);
+    border-radius: 4px;
+    transform: rotate(45deg); /* Kosočtverec */
+    box-shadow: 0 0 30px var(--clr-lvl3);
+}
+/* Oprava vnitřního kruhu pro rotovaný terč */
+.target-lvl-3 .inner-circle { transform: rotate(-45deg); }
+
+
+/* --- Game Over Overlay (Glassmorphism) --- */
+.overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 200;
+    backdrop-filter: blur(5px);
+    transition: opacity 0.3s ease;
+}
+
+.hidden { display: none !important; opacity: 0; }
+
+.glass-modal {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 60px;
+    border-radius: 24px;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.glass-modal h1 {
+    font-size: 3rem;
+    margin-bottom: 30px;
+    letter-spacing: 5px;
+    color: var(--clr-error);
+    text-shadow: 0 0 20px var(--clr-error);
+}
+
+.final-stats {
+    font-size: 1.4rem;
+    margin-bottom: 40px;
+    color: var(--text-muted);
+}
+.final-stats p { margin: 10px 0; }
+
+button {
+    padding: 15px 40px;
+    background: transparent;
+    border: 2px solid var(--text-main);
+    color: var(--text-main);
+    font-family: var(--font-family);
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: var(--text-main);
+    color: var(--bg-dark);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    transform: translateY(-3px);
+}
